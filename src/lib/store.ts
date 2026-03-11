@@ -9,6 +9,7 @@ export interface Product {
   category: string
   colors: string[]
   bg: string
+  fabric?: string
 }
 
 export interface CartItem extends Product {
@@ -48,11 +49,8 @@ export const useStore = create<StoreState>((set, get) => ({
   changeQty: (id, delta) => {
     const item = get().cart.find(i => i.id === id)
     if (!item) return
-    if (item.qty + delta <= 0) {
-      get().removeFromCart(id)
-    } else {
-      set({ cart: get().cart.map(i => i.id === id ? { ...i, qty: i.qty + delta } : i) })
-    }
+    if (item.qty + delta <= 0) get().removeFromCart(id)
+    else set({ cart: get().cart.map(i => i.id === id ? { ...i, qty: i.qty + delta } : i) })
   },
 
   cartTotal: () => get().cart.reduce((s, i) => s + i.price * i.qty, 0),
@@ -60,12 +58,85 @@ export const useStore = create<StoreState>((set, get) => ({
 }))
 
 export const products: Product[] = [
-  { id:1, name:'Noir Satin Slip', price:289, tag:'new', category:'evening', colors:['#1a1614','#8a5570','#d4b896'], bg:'linear-gradient(160deg,#2d2030,#1a1020)' },
-  { id:2, name:'Blush Linen Midi', price:195, oldPrice:260, tag:'sale', category:'casual', colors:['#e8c4b8','#d4a080','#f3ede3'], bg:'linear-gradient(160deg,#e8d0c0,#d4b090)' },
-  { id:3, name:'Celestial Wrap', price:340, tag:'new', category:'formal', colors:['#2d3f5a','#4a6080','#b5c4c1'], bg:'linear-gradient(160deg,#1a2535,#2d3f5a)' },
-  { id:4, name:'Garden Party Floral', price:220, category:'casual', colors:['#c4849a','#e8c4b8','#8a5570'], bg:'linear-gradient(160deg,#f0d8d0,#d4a8a8)' },
-  { id:5, name:'Velvet Reverie Gown', price:520, oldPrice:680, tag:'sale', category:'evening', colors:['#4a1520','#8a2030','#c4506a'], bg:'linear-gradient(160deg,#3a1020,#5a1a30)' },
-  { id:6, name:'Caramel Sundress', price:175, category:'casual', colors:['#d4a060','#b4806a','#f0d0a0'], bg:'linear-gradient(160deg,#f0d0a0,#d4a870)' },
-  { id:7, name:'Midnight Asymmetric', price:395, tag:'new', category:'evening', colors:['#1a1614','#3a2825','#c9a96e'], bg:'linear-gradient(160deg,#0a0808,#1a1210)' },
-  { id:8, name:'Ivory Broderie Dress', price:268, oldPrice:320, tag:'sale', category:'formal', colors:['#f3ede3','#e8d8c8','#c9a96e'], bg:'linear-gradient(160deg,#faf7f2,#f0e8d8)' },
+  {
+    id: 1,
+    name: 'Gulbahar Anarkali',
+    price: 12500,
+    tag: 'new',
+    category: 'festive',
+    fabric: 'Pure Georgette',
+    colors: ['#6B1D1D', '#C9933A', '#1C1C1C'],
+    bg: 'linear-gradient(160deg,#6B1D1D,#3a0e0e)'
+  },
+  {
+    id: 2,
+    name: 'Chandni Sharara Set',
+    price: 18900,
+    oldPrice: 24000,
+    tag: 'sale',
+    category: 'wedding',
+    fabric: 'Banarasi Silk',
+    colors: ['#F5EFE0', '#C9933A', '#8B7355'],
+    bg: 'linear-gradient(160deg,#e8dcc8,#c9b896)'
+  },
+  {
+    id: 3,
+    name: 'Raat Rani Gown',
+    price: 24500,
+    tag: 'new',
+    category: 'evening',
+    fabric: 'Velvet & Zari',
+    colors: ['#1C1C1C', '#C9933A', '#6B1D1D'],
+    bg: 'linear-gradient(160deg,#1a1010,#2d1515)'
+  },
+  {
+    id: 4,
+    name: 'Safeda Kurta Dress',
+    price: 6800,
+    category: 'daily',
+    fabric: 'Chanderi Cotton',
+    colors: ['#F5EFE0', '#D4C5A9', '#8B7355'],
+    bg: 'linear-gradient(160deg,#f5efe0,#e0d5c0)'
+  },
+  {
+    id: 5,
+    name: 'Zaffran Indo-Western',
+    price: 15900,
+    oldPrice: 19500,
+    tag: 'sale',
+    category: 'indo-western',
+    fabric: 'Raw Silk',
+    colors: ['#C9933A', '#8B5E1A', '#F5EFE0'],
+    bg: 'linear-gradient(160deg,#8B5E1A,#5a3a0a)'
+  },
+  {
+    id: 6,
+    name: 'Gulabi Lehenga Set',
+    price: 32000,
+    tag: 'new',
+    category: 'wedding',
+    fabric: 'Tissue Silk',
+    colors: ['#D4819A', '#C9933A', '#F5EFE0'],
+    bg: 'linear-gradient(160deg,#c4708a,#8a3a55)'
+  },
+  {
+    id: 7,
+    name: 'Neeli Kaftan Dress',
+    price: 8500,
+    category: 'daily',
+    fabric: 'Mulmul Cotton',
+    colors: ['#1a3a5c', '#2d5a8a', '#C9933A'],
+    bg: 'linear-gradient(160deg,#1a3a5c,#0d2035)'
+  },
+  {
+    id: 8,
+    name: 'Shahi Palazzo Set',
+    price: 11200,
+    oldPrice: 14000,
+    tag: 'sale',
+    category: 'festive',
+    fabric: 'Organza',
+    colors: ['#4a1a5c', '#7a3a8a', '#C9933A'],
+    bg: 'linear-gradient(160deg,#4a1a5c,#2d0d3a)'
+  },
 ]
