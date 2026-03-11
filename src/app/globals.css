@@ -23,3 +23,67 @@ body {
   font-family: 'Jost', sans-serif;
   overflow-x: hidden;
 }
+
+/* ── Mobile Fixes ── */
+html, body {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Hide desktop nav on mobile */
+@media (max-width: 768px) {
+  .nav-desktop-links {
+    display: none !important;
+  }
+
+  /* Hero stacks vertically */
+  .hero-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Product grid 2 columns */
+  .product-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 1rem !important;
+  }
+
+  /* Features 2x2 grid */
+  .features-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  /* Newsletter form stacks */
+  .newsletter-form {
+    flex-direction: column !important;
+    width: 100% !important;
+  }
+
+  .newsletter-form input,
+  .newsletter-form button {
+    width: 100% !important;
+  }
+
+  /* About section stacks */
+  .about-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Categories 1 col */
+  .categories-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Padding adjustments */
+  section, .section-pad {
+    padding-left: 1.2rem !important;
+    padding-right: 1.2rem !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .nav-desktop { display: none !important; }
+}
