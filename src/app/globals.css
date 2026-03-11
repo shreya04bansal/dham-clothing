@@ -1,14 +1,16 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap');
 
 :root {
-  --cream: #faf7f2;
-  --ivory: #f3ede3;
-  --warm-black: #1a1614;
+  --cream: #F5EFE0;
+  --ivory: #EDE3CE;
+  --warm-black: #1C1C1C;
   --charcoal: #2e2825;
-  --gold: #c9a96e;
-  --rose: #d4816b;
+  --gold: #C9933A;
+  --maroon: #6B1D1D;
   --blush: #e8c4b8;
   --muted: #8a7f79;
 }
@@ -20,8 +22,4 @@ body {
   color: var(--warm-black);
   font-family: 'Jost', sans-serif;
   overflow-x: hidden;
-}
-
-.font-display {
-  font-family: 'Cormorant Garamond', serif;
 }
