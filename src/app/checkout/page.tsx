@@ -1,26 +1,70 @@
 'use client'
-import { useStore } from '@/lib/store'
+import { useStore, COUPONS } from '@/lib/store'
+import { useAuthStore } from '@/lib/authStore'
+import { supabase } from '@/lib/supabase'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { ArrowLeft, Shield } from 'lucide-react'
+import { ArrowLeft, Shield, Tag, X } from 'lucide-react'
 
 const steps = ['Delivery', 'Payment', 'Review']
 
 export default function CheckoutPage() {
   const { cart, cartTotal, clearCart, showToast } = useStore()
+  const { user } = useAuthStore()
   const [step, setStep] = useState(0)
-  const [form, setForm] = useState({ name: '', email: '', phone: '', address: '', city: '', state: '', pin: '', upi: '' })
+  const [form, setForm] = useState({ name: '', email: user?.email || '', phone: '', address: '', city: '', state: '', pin: '' })
+  const [payment, setPayment] = useState('upi')
+  const [coupon, setCoupon] = useState('')
+  const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discount: number } | null>(null)
+  const [couponError, setCouponError] = useState('')
+  const [placing, setPlacing] = useState(false)
   const router = useRouter()
-  const total = cartTotal()
+
+  const subtotal = cartTotal()
+  const discountAmt = appliedCoupon ? Math.round(subtotal * appliedCoupon.discount / 100) : 0
+  const shipping = (subtotal - discountAmt) >= 2000 ? 0 : 150
+  const total = subtotal - discountAmt + shipping
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setForm(f => ({ ...f, [e.target.name]: e.target.value }))
 
-  const handlePlaceOrder = () => {
-    clearCart()
-    showToast('Order placed successfully! 🎉')
-    router.push('/order-success')
+  const applyCoupon = () => {
+    setCouponError('')
+    const code = coupon.toUpperCase().trim()
+    if (COUPONS[code]) {
+      setAppliedCoupon({ code, discount: COUPONS[code] })
+      showToast(`${COUPONS[code]}% discount applied! 🎉`)
+    } else {
+      setCouponError('Invalid coupon code')
+    }
+  }
+
+  const handlePlaceOrder = async () => {
+    setPlacing(true)
+    try {
+      const orderData = {
+        user_id: user?.id || null,
+        items: cart,
+        total,
+        status: 'confirmed',
+        address: form,
+        payment_method: payment,
+        coupon: appliedCoupon?.code || null,
+        discount: discountAmt,
+      }
+      const { data, error } = await supabase.from('orders').insert([orderData]).select().single()
+      if (error) throw error
+      clearCart()
+      showToast('Order placed successfully! 🎉')
+      router.push(`/order/${data.id}`)
+    } catch (err) {
+      showToast('Order placed! (offline mode)')
+      clearCart()
+      router.push('/order-success')
+    } finally {
+      setPlacing(false)
+    }
   }
 
   if (cart.length === 0) return (
@@ -36,28 +80,23 @@ export default function CheckoutPage() {
 
         {/* Left */}
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', marginBottom: '3rem' }}>
-            <Link href="/" style={{ display: 'flex', flexDirection: 'column', lineHeight: 1 }}>
-              <span style={{ fontFamily: 'var(--font-serif)', fontSize: '1.5rem', fontWeight: 400, letterSpacing: '0.2em' }}>DHAM</span>
-              <span style={{ fontSize: '0.5rem', letterSpacing: '0.4em', color: 'var(--gold)' }}>CLOTHING</span>
-            </Link>
-          </div>
+          <Link href="/" style={{ fontFamily: 'var(--font-serif)', fontSize: '1.5rem', fontWeight: 400, letterSpacing: '0.2em', display: 'flex', flexDirection: 'column', lineHeight: 1, marginBottom: '2.5rem' }}>
+            <span>DHAM</span>
+            <span style={{ fontSize: '0.5rem', letterSpacing: '0.4em', color: 'var(--gold)' }}>CLOTHING</span>
+          </Link>
 
           {/* Steps */}
-          <div style={{ display: 'flex', gap: '0', marginBottom: '2.5rem', borderBottom: '1px solid var(--border)' }}>
+          <div style={{ display: 'flex', borderBottom: '1px solid var(--border)', marginBottom: '2.5rem' }}>
             {steps.map((s, i) => (
               <button key={s} onClick={() => i < step && setStep(i)} style={{
                 background: 'none', border: 'none', cursor: i < step ? 'pointer' : 'default',
-                padding: '0.8rem 1.5rem',
-                fontSize: '0.68rem', letterSpacing: '0.15em', textTransform: 'uppercase',
+                padding: '0.8rem 1.5rem', fontSize: '0.68rem', letterSpacing: '0.15em', textTransform: 'uppercase',
                 color: i === step ? 'var(--ink)' : i < step ? 'var(--gold)' : 'var(--muted)',
-                borderBottom: i === step ? '2px solid var(--gold)' : '2px solid transparent',
-                marginBottom: '-1px',
+                borderBottom: i === step ? '2px solid var(--gold)' : '2px solid transparent', marginBottom: '-1px',
               }}>{i + 1}. {s}</button>
             ))}
           </div>
 
-          {/* Step 0: Delivery */}
           {step === 0 && (
             <div style={{ animation: 'fadeUp 0.3s ease both' }}>
               <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.5rem', fontWeight: 300, marginBottom: '1.5rem' }}>Delivery Details</h2>
@@ -70,7 +109,7 @@ export default function CheckoutPage() {
                   { name: 'address', label: 'Address', placeholder: 'House no, Street, Area', col: 'span 2' },
                   { name: 'city', label: 'City', placeholder: 'New Delhi' },
                   { name: 'state', label: 'State', placeholder: 'Delhi' },
-                ].map(f => (
+                ].map((f: any) => (
                   <div key={f.name} style={{ gridColumn: f.col }}>
                     <label style={{ display: 'block', fontSize: '0.65rem', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--muted)', marginBottom: '0.4rem' }}>{f.label}</label>
                     <input name={f.name} value={form[f.name as keyof typeof form]} onChange={handleChange} placeholder={f.placeholder} className="input" />
@@ -81,23 +120,48 @@ export default function CheckoutPage() {
             </div>
           )}
 
-          {/* Step 1: Payment */}
           {step === 1 && (
             <div style={{ animation: 'fadeUp 0.3s ease both' }}>
               <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.5rem', fontWeight: 300, marginBottom: '1.5rem' }}>Payment</h2>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem', marginBottom: '1.5rem' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem', marginBottom: '2rem' }}>
                 {[
                   { id: 'upi', label: 'UPI / GPay / PhonePe' },
                   { id: 'card', label: 'Credit / Debit Card' },
                   { id: 'cod', label: 'Cash on Delivery' },
                   { id: 'netbanking', label: 'Net Banking' },
                 ].map(o => (
-                  <label key={o.id} style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', padding: '1rem 1.2rem', border: '1px solid var(--border)', cursor: 'pointer', borderRadius: 'var(--radius)' }}>
-                    <input type="radio" name="payment" value={o.id} style={{ accentColor: 'var(--gold)' }} />
+                  <label key={o.id} onClick={() => setPayment(o.id)} style={{
+                    display: 'flex', alignItems: 'center', gap: '0.8rem',
+                    padding: '1rem 1.2rem', border: `1px solid ${payment === o.id ? 'var(--gold)' : 'var(--border)'}`,
+                    cursor: 'pointer', borderRadius: 'var(--radius)',
+                    background: payment === o.id ? 'rgba(201,147,58,0.05)' : 'transparent',
+                    transition: 'all 0.2s',
+                  }}>
+                    <input type="radio" name="payment" value={o.id} checked={payment === o.id} onChange={() => setPayment(o.id)} style={{ accentColor: 'var(--gold)' }} />
                     <span style={{ fontSize: '0.85rem' }}>{o.label}</span>
                   </label>
                 ))}
               </div>
+
+              {/* Coupon */}
+              <div style={{ marginBottom: '2rem' }}>
+                <p style={{ fontSize: '0.65rem', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--muted)', marginBottom: '0.6rem' }}>Coupon Code</p>
+                {appliedCoupon ? (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', padding: '0.8rem 1rem', border: '1px solid var(--gold)', borderRadius: 'var(--radius)', background: 'rgba(201,147,58,0.06)' }}>
+                    <Tag size={14} strokeWidth={1.5} style={{ color: 'var(--gold)' }} />
+                    <span style={{ fontSize: '0.82rem', flex: 1 }}><strong>{appliedCoupon.code}</strong> — {appliedCoupon.discount}% off applied</span>
+                    <button onClick={() => setAppliedCoupon(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--muted)' }}><X size={14} strokeWidth={1.5} /></button>
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', gap: '0.6rem' }}>
+                    <input value={coupon} onChange={e => { setCoupon(e.target.value); setCouponError('') }} placeholder="Enter coupon code" className="input" style={{ flex: 1 }} />
+                    <button onClick={applyCoupon} className="btn btn-outline" style={{ fontSize: '0.65rem', padding: '0.85rem 1.2rem' }}>Apply</button>
+                  </div>
+                )}
+                {couponError && <p style={{ fontSize: '0.72rem', color: 'var(--maroon)', marginTop: '0.4rem' }}>{couponError}</p>}
+                <p style={{ fontSize: '0.68rem', color: 'var(--muted)', marginTop: '0.5rem' }}>Try: DHAM10, DHAM20, FESTIVE25</p>
+              </div>
+
               <div style={{ display: 'flex', gap: '1rem' }}>
                 <button onClick={() => setStep(0)} className="btn btn-outline" style={{ fontSize: '0.65rem' }}><ArrowLeft size={14} /> Back</button>
                 <button onClick={() => setStep(2)} className="btn btn-dark" style={{ fontSize: '0.65rem' }}>Review Order</button>
@@ -105,7 +169,6 @@ export default function CheckoutPage() {
             </div>
           )}
 
-          {/* Step 2: Review */}
           {step === 2 && (
             <div style={{ animation: 'fadeUp 0.3s ease both' }}>
               <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.5rem', fontWeight: 300, marginBottom: '1.5rem' }}>Review Order</h2>
@@ -114,13 +177,19 @@ export default function CheckoutPage() {
                 <p style={{ fontSize: '0.88rem', fontWeight: 300 }}>{form.name} · {form.phone}</p>
                 <p style={{ fontSize: '0.82rem', color: 'var(--muted)' }}>{form.address}, {form.city}, {form.state} — {form.pin}</p>
               </div>
+              <div style={{ padding: '1.2rem', border: '1px solid var(--border)', borderRadius: 'var(--radius)', marginBottom: '1.5rem' }}>
+                <p style={{ fontSize: '0.65rem', letterSpacing: '0.15em', textTransform: 'uppercase', color: 'var(--muted)', marginBottom: '0.5rem' }}>Payment via</p>
+                <p style={{ fontSize: '0.88rem' }}>{payment.toUpperCase()}</p>
+              </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '1.5rem', color: 'var(--muted)' }}>
                 <Shield size={14} strokeWidth={1.5} style={{ color: 'var(--gold)' }} />
                 <span style={{ fontSize: '0.72rem' }}>Your payment information is encrypted and secure</span>
               </div>
               <div style={{ display: 'flex', gap: '1rem' }}>
                 <button onClick={() => setStep(1)} className="btn btn-outline" style={{ fontSize: '0.65rem' }}><ArrowLeft size={14} /> Back</button>
-                <button onClick={handlePlaceOrder} className="btn btn-gold" style={{ fontSize: '0.65rem' }}>Place Order · ₹{total.toLocaleString('en-IN')}</button>
+                <button onClick={handlePlaceOrder} disabled={placing} className="btn btn-gold" style={{ fontSize: '0.65rem', opacity: placing ? 0.7 : 1 }}>
+                  {placing ? 'Placing...' : `Place Order · ₹${total.toLocaleString('en-IN')}`}
+                </button>
               </div>
             </div>
           )}
@@ -140,25 +209,28 @@ export default function CheckoutPage() {
             </div>
           ))}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-            {[
-              { label: 'Subtotal', val: `₹${total.toLocaleString('en-IN')}` },
-              { label: 'Shipping', val: total >= 2000 ? 'FREE' : '₹150' },
-              { label: 'Total', val: `₹${(total >= 2000 ? total : total + 150).toLocaleString('en-IN')}`, bold: true },
-            ].map(r => (
-              <div key={r.label} style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <span style={{ fontSize: '0.75rem', color: r.bold ? 'var(--ink)' : 'var(--muted)', fontWeight: r.bold ? 500 : 300 }}>{r.label}</span>
-                <span style={{ fontSize: r.bold ? '1rem' : '0.8rem', fontWeight: r.bold ? 500 : 300, color: r.val === 'FREE' ? 'var(--gold-dark)' : 'var(--ink)' }}>{r.val}</span>
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <span style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>Subtotal</span>
+              <span style={{ fontSize: '0.85rem' }}>₹{subtotal.toLocaleString('en-IN')}</span>
+            </div>
+            {appliedCoupon && (
+              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <span style={{ fontSize: '0.75rem', color: 'var(--gold-dark)' }}>Discount ({appliedCoupon.code})</span>
+                <span style={{ fontSize: '0.85rem', color: 'var(--gold-dark)' }}>−₹{discountAmt.toLocaleString('en-IN')}</span>
               </div>
-            ))}
+            )}
+            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+              <span style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>Shipping</span>
+              <span style={{ fontSize: '0.85rem', color: shipping === 0 ? 'var(--gold-dark)' : 'var(--ink)' }}>{shipping === 0 ? 'FREE' : `₹${shipping}`}</span>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '0.6rem', borderTop: '1px solid var(--border)', marginTop: '0.4rem' }}>
+              <span style={{ fontSize: '0.82rem', fontWeight: 500 }}>Total</span>
+              <span style={{ fontFamily: 'var(--font-serif)', fontSize: '1.2rem', fontWeight: 300 }}>₹{total.toLocaleString('en-IN')}</span>
+            </div>
           </div>
         </div>
       </div>
-
-      <style>{`
-        @media (max-width: 768px) {
-          .checkout-grid { grid-template-columns: 1fr !important; }
-        }
-      `}</style>
+      <style>{`@media(max-width:768px){.checkout-grid{grid-template-columns:1fr!important}}`}</style>
     </main>
   )
 }

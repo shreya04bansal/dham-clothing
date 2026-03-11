@@ -3,6 +3,8 @@ import './globals.css'
 import Navbar from '@/components/Navbar'
 import CartDrawer from '@/components/CartDrawer'
 import Toast from '@/components/Toast'
+import AuthProvider from '@/components/AuthProvider'
+import WhatsAppButton from '@/components/WhatsAppButton'
 
 export const metadata: Metadata = {
   title: 'DHAM CLOTHING — Premium Indian Fashion',
@@ -19,12 +21,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
-        <Navbar />
-        <CartDrawer />
-        <Toast />
-        <div className="page-enter">
-          {children}
-        </div>
+        <AuthProvider>
+          <Navbar />
+          <CartDrawer />
+          <Toast />
+          <WhatsAppButton />
+          <div className="page-enter">
+            {children}
+          </div>
+        </AuthProvider>
       </body>
     </html>
   )

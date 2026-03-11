@@ -246,3 +246,5 @@ export default function Navbar() {
     </>
   )
 }
+// Note: Account link is already handled via the user icon in the navbar
+// The auth store handles login state globally

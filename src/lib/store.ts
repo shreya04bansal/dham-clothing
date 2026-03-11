@@ -302,3 +302,19 @@ export const categories = [
   { slug: 'daily', label: 'Daily Luxe', bg: 'linear-gradient(160deg,#4a1a5c,#2d0d3a)' },
   { slug: 'evening', label: 'Evening Wear', bg: 'linear-gradient(160deg,#1a1010,#2d1515)' },
 ]
+
+export const COUPONS: Record<string, number> = {
+  'DHAM10': 10,
+  'DHAM20': 20,
+  'NEWUSER': 15,
+  'FESTIVE25': 25,
+  'WEDDING30': 30,
+}
+
+export const COUPONS: Record<string, number> = {
+  'DHAM10': 10,
+  'DHAM20': 20,
+  'NEWUSER': 15,
+  'FESTIVE25': 25,
+  'WEDDING30': 30,
+}
