@@ -1,4 +1,5 @@
 'use client'
+import Link from "next/link"
 import ProductGrid from '@/components/ProductGrid'
 
 export default function Home() {
@@ -48,12 +49,12 @@ export default function Home() {
             }}
               onMouseEnter={e => (e.currentTarget.style.background = '#c9a96e')}
               onMouseLeave={e => (e.currentTarget.style.background = '#1a1614')}
-            >Explore Collection</a>
+            >Explore Collection</Link>
             <a href="#about" style={{
               fontSize: '0.72rem', letterSpacing: '0.15em',
               textTransform: 'uppercase', color: '#2e2825',
               textDecoration: 'none',
-            }}>Our Story →</a>
+            }}>Our Story →</Link>
           </div>
         </div>
 
@@ -138,7 +139,7 @@ export default function Home() {
             background:'#c9a96e', color:'#1a1614',
             padding:'1rem 2.5rem', textDecoration:'none',
             fontSize:'0.72rem', letterSpacing:'0.18em', textTransform:'uppercase',
-          }}>Discover Our Craft</a>
+          }}>Discover Our Craft</Link>
         </div>
         <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'8px', height:'340px' }}>
           <div style={{ gridRow:'1/3', background:'linear-gradient(160deg,#8a6b9a,#4a2b5a)', borderRadius:'2px' }} />
@@ -199,7 +200,7 @@ export default function Home() {
           <div>
             <a href="/" style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:'1.6rem', fontWeight:300, letterSpacing:'0.3em', color:'#faf7f2', textDecoration:'none', display:'block', marginBottom:'1rem' }}>
               VELO<span style={{ color:'#c9a96e' }}>U</span>R
-            </a>
+            </Link>
             <p style={{ fontSize:'0.8rem', fontWeight:300, lineHeight:1.8, color:'rgba(250,247,242,0.45)', maxWidth:'220px' }}>
               Luxury dresses crafted for the modern woman.
             </p>
@@ -214,7 +215,7 @@ export default function Home() {
               <ul style={{ listStyle:'none', padding:0 }}>
                 {col.links.map(l => (
                   <li key={l} style={{ marginBottom:'0.7rem' }}>
-                    <a href="#" style={{ fontSize:'0.8rem', fontWeight:300, color:'rgba(250,247,242,0.5)', textDecoration:'none' }}>{l}</a>
+                    <a href="#" style={{ fontSize:'0.8rem', fontWeight:300, color:'rgba(250,247,242,0.5)', textDecoration:'none' }}>{l}</Link>
                   </li>
                 ))}
               </ul>
