@@ -318,3 +318,12 @@ export const COUPONS: Record<string, number> = {
   'FESTIVE25': 25,
   'WEDDING30': 30,
 }
+
+export const COUPONS: Record<string, number> = {
+  'DHAM10': 10,
+  'DHAM20': 20,
+  'NEWUSER': 15,
+  'FESTIVE25': 25,
+  'WEDDING30': 30,
+}
+}
