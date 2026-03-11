@@ -3,12 +3,13 @@ import { useState } from 'react'
 
 export default function WhatsAppButton() {
   const [hovered, setHovered] = useState(false)
-  const phone = '919999999999' // Replace with actual WhatsApp number
+  const phone = '919999999999'
   const message = encodeURIComponent('Hi! I need help with my Dham Clothing order.')
+  const waUrl = 'https://wa.me/' + phone + '?text=' + message
 
   return (
     
-      href={`https://wa.me/${phone}?text=${message}`}
+      href={waUrl}
       target="_blank"
       rel="noopener noreferrer"
       onMouseEnter={() => setHovered(true)}
@@ -33,7 +34,6 @@ export default function WhatsAppButton() {
         fontSize: '0.72rem', fontWeight: 500, letterSpacing: '0.05em',
         whiteSpace: 'nowrap', opacity: hovered ? 1 : 0,
         transition: 'opacity 0.2s',
-        overflow: 'hidden',
       }}>Chat with us</span>
     </a>
   )
