@@ -127,7 +127,7 @@ export default function Home() {
         display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: '4rem', alignItems: 'center',
       }}>
         <div>
-          <p style={{ fontSize:'0.65rem', letterSpacing:'0.35em', textTransform:'uppercase', color:'#c9a96e', marginBottom:'0.8rem' }}>The Velour Promise</p>
+          <p style={{ fontSize:'0.65rem', letterSpacing:'0.35em', textTransform:'uppercase', color:'#c9a96e', marginBottom:'0.8rem' }}>The Dham Clothing Promise</p>
           <h2 style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:'clamp(2rem,4vw,3rem)', fontWeight:300, color:'#faf7f2', lineHeight:1.15 }}>
             Every stitch tells a <em style={{ color:'#e8c4b8' }}>story</em>
           </h2>
@@ -174,7 +174,7 @@ export default function Home() {
       }}>
         <p style={{ fontSize:'0.65rem', letterSpacing:'0.35em', textTransform:'uppercase', color:'#c9a96e', marginBottom:'0.8rem' }}>Stay in Touch</p>
         <h2 style={{ fontFamily:"'Cormorant Garamond',serif", fontSize:'clamp(2rem,4vw,3rem)', fontWeight:300, color:'#faf7f2', marginBottom:'1rem' }}>
-          Join the world of <em style={{ color:'#e8c4b8' }}>Velour</em>
+          Join the world of <em style={{ color:'#e8c4b8' }}>Dham Clothing</em>
         </h2>
         <p style={{ fontSize:'0.88rem', fontWeight:300, color:'rgba(250,247,242,0.5)', marginBottom:'2.5rem' }}>
           Early access, styling inspiration, and exclusive member offers.
@@ -222,7 +222,7 @@ export default function Home() {
           ))}
         </div>
         <div style={{ borderTop:'1px solid rgba(250,247,242,0.08)', paddingTop:'1.5rem', display:'flex', justifyContent:'space-between', flexWrap:'wrap', gap:'1rem' }}>
-          <span style={{ fontSize:'0.7rem' }}>© 2026 Velour. All rights reserved.</span>
+          <span style={{ fontSize:'0.7rem' }}>© 2026 Dham Clothing. All rights reserved.</span>
           <span style={{ fontSize:'0.7rem' }}>Privacy · Terms · Cookies</span>
         </div>
       </footer>

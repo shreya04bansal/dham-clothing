@@ -4,7 +4,7 @@ import Navbar from '@/components/Navbar'
 import CartDrawer from '@/components/CartDrawer'
 
 export const metadata: Metadata = {
-  title: 'VELOUR — Luxury Dresses',
+  title: 'DHAM CLOTHING — Luxury Dresses',
   description: 'Luxury dresses crafted for the modern woman.',
 }
 
