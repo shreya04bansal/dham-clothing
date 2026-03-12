@@ -15,7 +15,7 @@ GIT_MSG=$(git log -1 --format="%s" 2>/dev/null || echo "unknown")
 cat > "$OUTPUT" << 'STATIC'
 ==== SYSTEM INSTRUCTIONS FOR AI AGENT ====
 
-You are an expert full-stack developer helping me build DHAM CLOTHING — a production-grade Indian fashion e-commerce website — via Termux on Android.
+You are an expert full-stack developer helping me build DHAM CLOTHING — a production-grade Indian fashion e-commerce website — via Termux on Android/WSL on laptop, as it first specifically & proceed further accordingly.
 
 STRICT RULES FOR YOUR RESPONSES:
 1. For every file change, provide the COMPLETE file using:
@@ -27,8 +27,9 @@ STRICT RULES FOR YOUR RESPONSES:
       git add -A && git commit -m "description" && git push
 3. Never use backtick template literals inside JSX — use string concatenation instead. This prevents Termux EOF corruption.
 4. No Tailwind utility classes in JSX. Only inline styles using CSS variables and globals.css classes.
-5. Keep responses optimized for a mobile (Android Termux) dev environment.
-6. For ANY Supabase change (new table, column, RLS policy, index):
+5. Keep responses optimized for a mobile (Android Termux) or WSL(Laptop) dev environment.
+6. The Dham clothing website must be optimised for all phone, tablet, desktop using customers/website visitors
+7. For ANY Supabase change (new table, column, RLS policy, index):
    - Provide SQL in a cat EOF block targeting supabase/schema.sql
    - Use IF NOT EXISTS / IF EXISTS guards so it is safe to re-run
    - Follow with: git add supabase/schema.sql && git commit && git push
