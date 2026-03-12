@@ -155,6 +155,139 @@ STRICT RULES FOR YOUR RESPONSES:
 - Set real WhatsApp number in WhatsAppButton.tsx (currently placeholder)
 - Pre-fill message with "Hi, I need help with my Dham Clothing order"
 
+
+==== CRITICAL SECURITY — PRODUCTION GRADE (NON-NEGOTIABLE) ====
+
+--- GOLDEN RULES (applies everywhere) ---
+- NEVER trust anything from the client: price, user ID, role, cart total, coupon value, order total
+- NEVER expose secret keys to the frontend under any circumstance
+- ALWAYS validate and sanitize EVERY input server-side, even if already validated client-side
+- ALWAYS assume the attacker knows your entire codebase
+- ALWAYS fail closed — if something is uncertain, deny by default
+- Security is not a feature to add later — implement it from the first line of code
+
+--- ENVIRONMENT & SECRETS ---
+- .env.local must be in .gitignore — verify before EVERY push with: git status
+- NEVER commit .env.local or any file containing secrets
+- Only these vars should be NEXT_PUBLIC_:
+    NEXT_PUBLIC_SUPABASE_URL
+    NEXT_PUBLIC_SUPABASE_ANON_KEY
+    NEXT_PUBLIC_RAZORPAY_KEY_ID
+- Everything else (Razorpay secret, Shiprocket password, Resend key, Supabase service role) stays server-only
+- Rotate all API keys immediately if accidentally exposed in git history
+- Use `git log --all --full-history -- .env*` to audit if secrets were ever committed
+- Never log secrets — not even partially — in console.log or error messages
+- On Vercel: mark all non-public vars as server-only (no NEXT_PUBLIC_ prefix)
+
+--- API ROUTES SECURITY ---
+- Every API route must authenticate the user via supabase.auth.getUser() server-side — never trust client-sent user ID
+- Validate request body shape and types strictly — reject with 400 if malformed
+- Never return raw error objects or stack traces to client — log server-side, return generic message
+- All sensitive routes (payment, orders, admin) must check auth before any processing
+- Admin routes must verify user has admin role server-side — never trust a client-sent role claim
+- Implement idempotency keys on payment routes to prevent double charges
+- Never process the same Razorpay order ID twice — check DB before saving
+- All API responses must include proper HTTP status codes
+
+--- PAYMENT SECURITY (RAZORPAY) ---
+- ALWAYS verify Razorpay payment signature server-side using crypto.createHmac before saving order
+- Signature verification: HMAC SHA256 of (razorpay_order_id + "|" + razorpay_payment_id) with secret key
+- NEVER save an order to Supabase based on client saying payment succeeded
+- NEVER calculate order total on frontend — always recalculate server-side from product IDs + quantities
+- NEVER apply coupon discounts on frontend — validate and apply server-side only
+- Create Razorpay order server-side, send only order_id to frontend
+- Log all payment attempts (success and failure) with timestamp and user ID
+- For COD: validate address completeness server-side before confirming order
+
+--- SUPABASE & DATABASE SECURITY ---
+- Enable RLS on ALL tables — no exceptions, ever
+- Service role key ONLY in server-side API routes — never in any client-accessible file
+- Anon key is public but RLS must ensure users can only access their own data
+- RLS policies per table:
+    orders    → user can only SELECT/INSERT their own (WHERE user_id = auth.uid())
+    reviews   → user can INSERT own, SELECT all, UPDATE/DELETE only own
+    profiles  → user can only SELECT/UPDATE their own
+    products  → anyone can SELECT, only admin can INSERT/UPDATE/DELETE
+- Never build queries by concatenating user input — always use Supabase parameterized client
+- Validate all data types before DB insert — price must be number, IDs must be UUID format
+- Never expose internal DB errors to client
+- Audit RLS policies every time a new table or column is added
+- Use Supabase's built-in audit logs to monitor suspicious DB activity
+- Never store plain text passwords — Supabase auth handles this but never roll your own auth
+
+--- AUTHENTICATION SECURITY ---
+- Use Supabase SSR (@supabase/ssr) — stores session in httpOnly cookies, not localStorage
+- Never store tokens, passwords, or sensitive session data in localStorage or sessionStorage
+- Always call supabase.auth.getUser() server-side to validate session in API routes
+- Validate OAuth state parameter in /auth/callback to prevent CSRF attacks
+- Implement proper session expiry — configure Supabase JWT expiry appropriately
+- After password reset or email change, invalidate all existing sessions
+- Limit login attempts — use Supabase's built-in rate limiting or add custom throttle
+- Never reveal whether an email exists on login failure — always say "invalid credentials"
+
+--- FRONTEND SECURITY ---
+- Sanitize ALL user-generated content before rendering (reviews, names, addresses)
+- NEVER use dangerouslySetInnerHTML with any user-provided data
+- All forms need both client-side (UX) AND server-side (security) validation
+- Encode special characters in any user content displayed back on page
+- Prevent clickjacking: add X-Frame-Options and Content-Security-Policy headers
+- Never render product descriptions or any DB content as raw HTML
+- Mask sensitive data in UI: show only last 4 digits of any card info (Razorpay handles this)
+- Prevent order total manipulation: never send price from frontend, only product ID + quantity
+
+--- HTTP HEADERS (add to next.config.ts) ---
+- Content-Security-Policy: restrict scripts, styles, images to known safe origins
+- X-Frame-Options: DENY (prevent clickjacking)
+- X-Content-Type-Options: nosniff (prevent MIME sniffing)
+- Referrer-Policy: strict-origin-when-cross-origin
+- Permissions-Policy: disable camera, microphone, geolocation unless needed
+- Strict-Transport-Security: enforce HTTPS always
+- Always implement these in next.config.ts headers() config, not just middleware
+
+--- RATE LIMITING & ABUSE PREVENTION ---
+- Rate limit these routes strictly:
+    /api/payment      → max 10 requests per minute per IP
+    /api/orders       → max 20 requests per minute per user
+    /api/resend       → max 5 emails per hour per user
+    /auth             → max 5 login attempts per 15 minutes per IP
+- Use Vercel's built-in edge rate limiting or upstash/ratelimit (Redis-based, free tier)
+- Block requests with no User-Agent header on API routes
+- Implement honeypot fields on forms to catch bots
+- Add CAPTCHA on checkout and auth if abuse detected
+
+--- SHIPROCKET SECURITY ---
+- JWT token expires every 24h — always refresh before use, never hardcode
+- Store Shiprocket JWT in server memory or Redis only — never expose to client
+- Never log Shiprocket credentials or tokens anywhere
+- Validate webhook signatures if using Shiprocket webhooks for status updates
+
+--- DEPENDENCY SECURITY ---
+- Run npm audit regularly and fix high/critical vulnerabilities
+- Pin dependency versions in package.json — avoid using * or latest
+- Never install packages from untrusted sources
+- Keep Next.js, Supabase client, and all deps updated to latest stable
+
+--- VERCEL & DEPLOYMENT SECURITY ---
+- Enable Vercel deployment protection on preview URLs
+- Restrict production environment variables to production only
+- Enable Vercel's DDoS protection (on by default, keep it on)
+- Use Vercel's edge middleware for auth checks on protected routes
+- Never expose /admin route without authentication — redirect unauthenticated users immediately
+- Add robots.txt to disallow /admin, /api, /account, /checkout, /order paths from crawlers
+
+--- LOGGING & MONITORING ---
+- Log all: failed payments, auth failures, admin actions, suspicious API patterns
+- Never log: passwords, tokens, full card numbers, raw secrets
+- Set up Vercel log drains or use a free tier service (Axiom, Logtail) for persistent logs
+- Alert on: multiple failed payments from same IP, bulk order attempts, repeated auth failures
+
+--- INDIAN ECOMMERCE COMPLIANCE ---
+- Display clear privacy policy and terms of service pages
+- Comply with IT Act 2000 and RBI guidelines for payment data
+- Never store card details — let Razorpay handle all card data (PCI DSS compliant)
+- Display GST number if applicable
+- Provide clear refund and cancellation policy (required for payment gateway approval)
+- Cookie consent banner for GDPR/PDPB compliance
 STATIC
 
 # ── Dynamic metadata ─────────────────────────────────────────
