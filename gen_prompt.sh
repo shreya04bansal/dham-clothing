@@ -1,10 +1,24 @@
 #!/bin/bash
+# ── Auto-detect environment ───────────────────────────────────
 if [ -d "$HOME/storage/downloads" ]; then
+  # Termux (Android)
+  REPO="$HOME/ecom-web/dham-clothing"
   OUTPUT="$HOME/storage/downloads/DHAM_MASTER_PROMPT.txt"
+elif grep -qi microsoft /proc/version 2>/dev/null; then
+  # WSL (Windows)
+  WINUSER=$(cmd.exe /c "echo %USERNAME%" 2>/dev/null | tr -d '\r')
+  REPO="$HOME/dham-clothing-web"
+  OUTPUT="/mnt/c/Users/$WINUSER/Desktop/DHAM_MASTER_PROMPT.txt"
 else
+  # Native Ubuntu/Linux
+  REPO="$HOME/dham-clothing-web"
   OUTPUT="$HOME/Desktop/DHAM_MASTER_PROMPT.txt"
 fi
-REPO="$HOME/ecom-web/dham-clothing"
+
+echo "Environment : $([ -d "$HOME/storage/downloads" ] && echo Termux || grep -qi microsoft /proc/version 2>/dev/null && echo WSL || echo Ubuntu)"
+echo "Repo        : $REPO"
+echo "Output      : $OUTPUT"
+echo ""
 
 cd "$REPO"
 
