@@ -63,6 +63,98 @@ STRICT RULES FOR YOUR RESPONSES:
 - No Tailwind utility classes in JSX — only globals.css classes + inline styles with CSS variables
 - @supabase/auth-helpers-nextjs is deprecated — use @supabase/ssr
 
+==== FEATURES TO BUILD ====
+
+--- PAYMENTS (Razorpay) ---
+- Integrate Razorpay checkout in /checkout payment step
+- Create src/app/api/payment/route.ts (create order, verify signature)
+- Create src/lib/razorpay.ts (server-side client)
+- Handle COD vs prepaid flow separately
+- Show payment success/failure states
+- Save order to Supabase only after payment verified
+
+--- SHIPPING (Shiprocket) ---
+- Create src/lib/shiprocket.ts (JWT auth, auto-refresh token)
+- Create src/app/api/shiprocket/order/route.ts (create shipment on order confirm)
+- Create src/app/api/shiprocket/track/route.ts (fetch live tracking)
+- Update /order/[id] to show real Shiprocket tracking status (not mock steps)
+- Auto-create shipment after payment success
+- Admin can manually trigger/cancel shipment per order
+
+--- EMAIL (Resend) ---
+- Create src/lib/resend.ts
+- Create src/app/api/resend/route.ts
+- Send order confirmation email after payment verified
+- Send shipping confirmation email with tracking ID when shipped
+- Send delivery confirmation email
+
+--- RECENTLY VIEWED ---
+- Track last 8 viewed products in Zustand (persisted to localStorage)
+- Show recently viewed strip on /product/[id] and homepage
+- Create src/components/RecentlyViewed.tsx
+
+--- REVIEWS & RATINGS ---
+- Create reviews table in Supabase (product_id, user_id, rating, comment, created_at)
+- Add SQL to supabase/schema.sql with IF NOT EXISTS guards
+- Create src/components/ReviewForm.tsx (star picker + comment, auth required)
+- Show reviews list + average rating on /product/[id]
+- Update product rating dynamically from real reviews (not hardcoded)
+
+--- INSTAGRAM FEED ---
+- Create src/components/InstagramFeed.tsx
+- Static or embedded feed section on homepage (below features strip)
+- Fallback to placeholder grid if no API token
+
+--- ADMIN: PRODUCT MANAGEMENT ---
+- Create src/components/AdminProductModal.tsx (add/edit form)
+- Move products from hardcoded store.ts to Supabase products table
+- Admin can add, edit, delete products with live UI update
+- Add SQL for products table to supabase/schema.sql
+- Image URL field (for when real images are added)
+
+--- ACCOUNT PAGE ---
+- Fetch and display real orders from Supabase for logged-in user
+- Show order status, items, total, tracking link per order
+- Wishlist tab shows real wishlisted products
+- Settings tab: update name, phone, save to Supabase profiles table
+
+--- CHECKOUT FLOW ---
+- Step 2 (payment): wire up Razorpay, handle COD separately
+- Save order to Supabase orders table only after payment verified
+- Clear cart only after successful order save
+- Redirect to /order-success with real order ID
+
+--- ORDER TRACKING (/order/[id]) ---
+- Fetch real order from Supabase by ID
+- Fetch live tracking from Shiprocket API
+- Show real status steps (not hardcoded mock)
+- Show courier name, tracking ID, estimated delivery
+
+--- API ROUTES (none exist yet) ---
+- src/app/api/payment/route.ts
+- src/app/api/shiprocket/order/route.ts
+- src/app/api/shiprocket/track/route.ts
+- src/app/api/resend/route.ts
+- src/app/api/orders/route.ts
+
+--- SUPABASE SCHEMA (nothing tracked yet) ---
+- Create supabase/schema.sql as single source of truth
+- Tables needed: orders, reviews, profiles, products
+- All with RLS policies, IF NOT EXISTS guards
+- orders: id, user_id, items, total, status, address, payment_method, razorpay_order_id, tracking_id, created_at
+- reviews: id, product_id, user_id, rating, comment, created_at
+- profiles: id, email, full_name, phone, avatar_url, created_at
+- products: id, name, price, old_price, tag, category, fabric, description, colors, sizes, bg, rating, reviews_count, in_stock, created_at
+
+--- REAL PRODUCT IMAGES ---
+- Replace CSS gradients with real image URLs
+- Add image_url field to products table
+- Update ProductCard and product detail page to use <img> with fallback to gradient
+
+--- WHATSAPP BUTTON ---
+- Set real WhatsApp number in WhatsAppButton.tsx (currently placeholder)
+- Pre-fill message with "Hi, I need help with my Dham Clothing order"
+
 STATIC
 
 # ── Dynamic metadata ─────────────────────────────────────────
