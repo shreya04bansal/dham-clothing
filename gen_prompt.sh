@@ -1,5 +1,9 @@
 #!/bin/bash
-OUTPUT="$HOME/storage/downloads/DHAM_MASTER_PROMPT.txt"
+if [ -d "$HOME/storage/downloads" ]; then
+  OUTPUT="$HOME/storage/downloads/DHAM_MASTER_PROMPT.txt"
+else
+  OUTPUT="$HOME/Desktop/DHAM_MASTER_PROMPT.txt"
+fi
 REPO="$HOME/ecom-web/dham-clothing"
 
 cd "$REPO"
