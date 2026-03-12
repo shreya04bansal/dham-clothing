@@ -289,6 +289,101 @@ STRICT RULES FOR YOUR RESPONSES:
 - Display GST number if applicable
 - Provide clear refund and cancellation policy (required for payment gateway approval)
 - Cookie consent banner for GDPR/PDPB compliance
+
+==== PERFORMANCE & SCALABILITY (FREE TIER OPTIMIZED) ====
+
+--- GOLDEN RULES ---
+- We are on Vercel free + Supabase free tier but building for production quality
+- Every architectural decision must minimize serverless function calls, DB queries, and bandwidth
+- Performance is not optional — it directly affects sales, conversions, and customer trust
+- Never sacrifice website quality or user experience for performance — find the smart middle ground
+
+--- NEXT.JS & RENDERING STRATEGY ---
+- Use Static Site Generation (SSG) wherever possible — product pages, homepage, collections, about, size-guide
+- Use Incremental Static Regeneration (ISR) for product pages (revalidate: 3600) so they stay fresh without hitting DB on every request
+- Use Server Side Rendering (SSR) only where absolutely necessary (account, orders, checkout)
+- Use Client Side Rendering only for interactive UI (cart, wishlist, toast) — already handled by Zustand
+- Never fetch data on every request if it can be statically generated or cached
+- Homepage, product listings, category pages must NEVER hit Supabase on every page load
+
+--- CACHING STRATEGY ---
+- Cache all static pages aggressively via Next.js built-in caching
+- Use React cache() and unstable_cache for server component data fetching
+- Set proper Cache-Control headers on API responses that return non-sensitive data
+- Cache Shiprocket JWT token server-side — refresh only when expired, never on every request
+- Cache product data at build time via ISR — avoid live DB reads for product listings
+- Use stale-while-revalidate pattern wherever real-time accuracy is not critical
+
+--- SUPABASE QUERY OPTIMIZATION ---
+- Never do N+1 queries — always fetch related data in a single query using joins or select with related
+- Always select only the columns you need — never use select * in production
+- Add indexes on frequently queried columns: orders(user_id), reviews(product_id), products(category)
+- Batch multiple reads into a single Supabase query where possible
+- Use Supabase's built-in connection pooling — never open raw DB connections
+- Paginate all list queries — never fetch unbounded lists (orders, reviews, products)
+- Keep DB queries out of loops entirely — always query once, process in memory
+
+--- SERVERLESS FUNCTION OPTIMIZATION ---
+- Keep API routes lean and fast — target under 200ms response time
+- Avoid heavy imports at the top of API route files — import only what is needed
+- Never do synchronous heavy processing in API routes — return fast, process async if needed
+- Reuse Supabase client instances — do not create a new client on every request
+- Minimize cold start impact: keep API route files small, avoid large dependencies
+- Combine related API operations into single routes where logical to reduce total function invocations
+
+--- BANDWIDTH OPTIMIZATION ---
+- All images must be served via Next.js Image component (next/image) for automatic compression and lazy loading
+- Use WebP format for all product images
+- Never serve unoptimized raw images — every KB matters on free tier bandwidth
+- Lazy load below-the-fold content, images, and components
+- Minimize third party scripts — every external script costs bandwidth and performance
+- Use next/font for Google Fonts — loads fonts locally, eliminates external font request on every page load
+- Compress all API responses — Next.js does this by default, do not disable it
+- Keep JS bundle size minimal — use dynamic imports for heavy components (admin panel, checkout)
+
+--- ZUSTAND & CLIENT STATE ---
+- Cart and wishlist are already persisted in localStorage via Zustand — keep it this way
+- Never fetch cart or wishlist data from Supabase on every page load — local state is faster and costs zero DB calls
+- Only sync to Supabase when an actual order is placed
+- Recently viewed products must also live in Zustand + localStorage — zero DB calls
+
+--- SMART DB USAGE ---
+- Products should be statically generated at build time — move away from live DB reads for product data
+- Only these operations should hit Supabase in real time:
+    auth (login, signup, session check)
+    place order (insert)
+    fetch user's own orders (select with user_id filter)
+    submit review (insert)
+    fetch reviews for a product (select with product_id filter)
+- Everything else should be static, cached, or client-side
+
+--- EDGE & MIDDLEWARE ---
+- Use Next.js middleware for auth checks on protected routes (/account, /admin, /checkout) — runs at edge, zero cold start
+- Keep middleware lean — only check session cookie, redirect if not present
+- Do not run heavy logic in middleware
+
+--- PAYMENT & ORDER FLOW ---
+- Razorpay order creation is one API call — keep it that way, do not chain multiple calls
+- Verify payment signature in the same API route that saves the order — one function invocation not two
+- After order saved, trigger email and Shiprocket in background (Promise.all or async) — do not make user wait
+
+--- FRONTEND PERFORMANCE ---
+- Lighthouse score must stay above 90 on mobile — test after every major feature
+- Use dynamic imports for heavy components:
+    import dynamic from 'next/dynamic'
+    const AdminPanel = dynamic(() => import('@/components/AdminPanel'), { ssr: false })
+- Minimize layout shifts (CLS) — always set width and height on image placeholders
+- Prefetch critical navigation links using Next.js Link prefetch
+- Keep Time To First Byte (TTFB) under 200ms — achieved by SSG and ISR
+- Keep First Contentful Paint (FCP) under 1.5 seconds on mobile
+
+--- MONITORING ON FREE TIER ---
+- Use Vercel Analytics (free) to monitor real traffic and identify slow pages
+- Use Vercel Speed Insights (free) to catch performance regressions after deploys
+- Monitor Supabase dashboard weekly for DB size, bandwidth usage, and query performance
+- Set up a free UptimeRobot ping on the live URL every 5 minutes — this also prevents Supabase free tier from sleeping due to inactivity
+- UptimeRobot free tier: https://uptimerobot.com — add your Vercel URL, ping every 5 minutes, prevents DB sleep entirely
+
 STATIC
 
 # ── Dynamic metadata ─────────────────────────────────────────
