@@ -108,7 +108,7 @@ STRICT RULES FOR YOUR RESPONSES:
 --- ADMIN: PRODUCT MANAGEMENT ---
 - Create src/components/AdminProductModal.tsx (add/edit form)
 - Move products from hardcoded store.ts to Supabase products table
-- Admin can add, edit, delete products with live UI update
+- Admin can add, edit, delete products with live UI updates, admin should get almost the full customizable control over the front-end contents from an easy to use admin panel interface without necessarily touching the code (Make sure the website isn't hackable and implements the best cybersecurity practices that deliver) 
 - Add SQL for products table to supabase/schema.sql
 - Image URL field (for when real images are added)
 
