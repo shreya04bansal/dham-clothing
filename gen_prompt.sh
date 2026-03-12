@@ -450,21 +450,36 @@ find . -type f \
   -not \( -path '*/node_modules/*' -o -path '*/.next/*' -o -path '*/.git/*' -o -path '*/.turbo/*' \) \
   -not -name "package-lock.json" \
   -not -name "yarn.lock" \
+  -not -name "pnpm-lock.yaml" \
   -not -name ".env.local" \
   -not -name ".env" \
-  -not -name ".env*" \
-  -not -name "pnpm-lock.yaml" \
+  -not -name ".env.production" \
+  -not -name ".env.development" \
+  -not -name ".env.test" \
+  -not -name "*.env*" \
   -not -name "*.ico" \
   -not -name "*.svg" \
   -not -name "*.png" \
   -not -name "*.jpg" \
   -not -name "*.jpeg" \
   -not -name "*.webp" \
+  -not -name "*.gif" \
   -not -name "*.woff" \
   -not -name "*.woff2" \
+  -not -name "*.ttf" \
+  -not -name "*.otf" \
+  -not -name "*.eot" \
   -not -name "*.map" \
+  -not -name "*.tsbuildinfo" \
+  -not -name "next-env.d.ts" \
   -not -name "repo_dump.txt" \
   -not -name "DHAM_MASTER_PROMPT.txt" \
+  -not -name "*.lock" \
+  -not -name "*.log" \
+  -not -name ".DS_Store" \
+  -not -name "Thumbs.db" \
+  -not -name ".gitignore" \
+  -not -name ".vercel" \
   | sort | while read file; do
     echo "" >> "$OUTPUT"
     echo "[FILE_START: $file]" >> "$OUTPUT"
