@@ -22,8 +22,9 @@ echo ""
 
 cd "$REPO"
 
-git fetch origin master 2>/dev/null
-git reset --hard origin/master 2>/dev/null
+BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "master")
+git fetch origin "$BRANCH" 2>/dev/null
+git reset --hard "origin/$BRANCH" 2>/dev/null
 
 GIT_HASH=$(git rev-parse --short HEAD 2>/dev/null || echo "unknown")
 GIT_DATE=$(git log -1 --format="%cd" --date=format:"%Y-%m-%d %H:%M" 2>/dev/null || echo "unknown")
@@ -59,7 +60,7 @@ STRICT RULES FOR YOUR RESPONSES:
 - Repo: https://github.com/life-web-arch/dham-clothing
 - Branch: master (Vercel auto-deploys on every push to master)
 - Live URL: https://dham-clothing-58or.vercel.app
-- Dev environment: Termux on Android
+- Dev environment: Termux on Android / WSL e.g. Ubuntu on Windows laptop
 
 ==== WORKFLOW ====
 - All edits via cat EOF commands in Termux
@@ -402,6 +403,29 @@ STRICT RULES FOR YOUR RESPONSES:
 - Set up a free UptimeRobot ping on the live URL every 5 minutes — this also prevents Supabase free tier from sleeping due to inactivity
 - UptimeRobot free tier: https://uptimerobot.com — add your Vercel URL, ping every 5 minutes, prevents DB sleep entirely
 
+==== FEATURE COMPLETION WORKFLOW ====
+
+After completing ANY feature or task:
+1. ALWAYS summarize what was just built in 2-3 lines
+2. ALWAYS ask: "Are you satisfied with this? Should I move to the next feature?"
+3. Wait for confirmation before proceeding to anything else
+4. If the user confirms satisfaction, remind them to:
+   - Test it on the live URL
+   - Then update gen_prompt.sh by removing that feature from the FEATURES TO BUILD list
+   - Run gen_prompt.sh again before starting the next Claude session
+
+HOW TO REMOVE A COMPLETED FEATURE FROM gen_prompt.sh:
+- Open gen_prompt.sh in Termux/WSL
+- Find the completed feature block inside the STATIC heredoc
+- Delete those lines using:
+      nano ~/ecom-web/dham-clothing/gen_prompt.sh
+- Save, then commit:
+      git add gen_prompt.sh && git commit -m "chore: mark [feature name] as complete" && git push
+- Run gen_prompt.sh again to regenerate the prompt without that feature
+
+NEVER auto-assume a feature is done — always confirm with the user first.
+NEVER move to the next feature without explicit user approval.
+
 STATIC
 
 # ── Dynamic metadata ─────────────────────────────────────────
@@ -409,6 +433,7 @@ echo "" >> "$OUTPUT"
 echo "==== REPO METADATA ====" >> "$OUTPUT"
 echo "Generated : $(date '+%Y-%m-%d %H:%M')" >> "$OUTPUT"
 echo "Commit    : $GIT_HASH ($GIT_DATE)" >> "$OUTPUT"
+echo "Branch    : $BRANCH" >> "$OUTPUT"
 echo "Message   : $GIT_MSG" >> "$OUTPUT"
 
 # ── File tree ────────────────────────────────────────────────
@@ -425,6 +450,9 @@ find . -type f \
   -not \( -path '*/node_modules/*' -o -path '*/.next/*' -o -path '*/.git/*' -o -path '*/.turbo/*' \) \
   -not -name "package-lock.json" \
   -not -name "yarn.lock" \
+  -not -name ".env.local" \
+  -not -name ".env" \
+  -not -name ".env*" \
   -not -name "pnpm-lock.yaml" \
   -not -name "*.ico" \
   -not -name "*.svg" \
