@@ -64,7 +64,7 @@ STRICT RULES FOR YOUR RESPONSES:
 - @supabase/auth-helpers-nextjs is deprecated — use @supabase/ssr
 
 ==== FEATURES TO BUILD ====
---> The website should have an unique seamless user experience, using creative animations, designs etc
+--> The website should have an unique seamless, smooth user experience, using creative animations, designs etc
 
 --- PAYMENTS (Razorpay) ---
 - Integrate Razorpay checkout in /checkout payment step
